@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ONUs">
+<meta name="format-detection" content="telephone=no">
+<title>Revisión ONUs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f81f7'/%3E%3Cg fill='%23fff'%3E%3Crect x='12' y='18' width='4' height='28'/%3E%3Crect x='20' y='18' width='2' height='28'/%3E%3Crect x='26' y='18' width='6' height='28'/%3E%3Crect x='36' y='18' width='2' height='28'/%3E%3Crect x='42' y='18' width='4' height='28'/%3E%3Crect x='50' y='18' width='2' height='28'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0d1117; --surface:#161b22; --surface2:#1f2630; --border:#2d3643; --text:#e8edf3; --muted:#97a3b0;
+  --accent:#2f81f7; --accent-soft:rgba(47,129,247,.18); --ok:#3fb950; --ok-soft:rgba(63,185,80,.16);
+  --warn:#e3b341; --warn-soft:rgba(227,179,65,.14); --danger:#f85149; --danger-soft:rgba(248,81,73,.14);
+  --radius:14px; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body.noscroll{overflow:hidden}
+button{font:inherit;color:inherit}
+
+/* ---------- encabezado y pestañas ---------- */
+header.top{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.top-in{max-width:640px;margin:0 auto}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+h1 .logo{width:26px;height:26px;border-radius:7px;background:var(--accent);display:inline-grid;place-items:center;font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;background:var(--surface);padding:4px;border-radius:12px;border:1px solid var(--border)}
+.tabs button{min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:600;font-size:15px;cursor:pointer}
+.tabs button.on{background:var(--surface2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:#b9d3ff;font-size:12px;margin-left:4px}
+
+main{max-width:640px;margin:0 auto;padding:14px 16px calc(112px + env(safe-area-inset-bottom))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.lbl{display:block;font-size:14px;color:var(--muted);font-weight:600;margin:0 0 6px;letter-spacing:.2px}
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.row{display:flex;gap:8px;align-items:stretch}
+.row > .inp{flex:1;min-width:0}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+
+/* ---------- controles ---------- */
+.inp{width:100%;min-height:52px;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);outline:none;-webkit-appearance:none;appearance:none}
+select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,129,247,.25)}
+.inp.ok{border-color:rgba(63,185,80,.65)}
+.inp.warn{border-color:var(--warn)}
+.inp.bad{border-color:var(--danger);box-shadow:0 0 0 3px var(--danger-soft)}
+.inp.flash{animation:flash .9s ease}
+@keyframes flash{0%{background:rgba(63,185,80,.35)}100%{background:var(--surface2)}}
+.mono{font-family:var(--mono);letter-spacing:.4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:16px;font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation;text-align:center;line-height:1.2}
+.btn:active{transform:scale(.98);filter:brightness(1.1)}
+.btn:disabled{opacity:.5}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#06210d}
+.btn.danger{background:var(--danger-soft);color:#ffb3ae;border-color:rgba(248,81,73,.45)}
+.btn.big{min-height:64px;font-size:18px;border-radius:14px}
+.btn.block{width:100%}
+.btn.sq{min-width:52px;padding:0;font-size:22px}
+.btn .ic{font-size:22px;line-height:1}
+.linkbtn{background:none;border:0;color:#7cb1ff;font-size:14.5px;padding:10px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;font-weight:500;cursor:pointer;touch-action:manipulation}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:#d6e6ff;font-weight:600}
+.chip.add{border-style:dashed;color:var(--muted)}
+.chips.mt{margin-top:8px}
+.hint{font-size:13.5px;margin-top:6px;color:var(--muted)}
+.hint:empty{display:none}
+.hint.ok{color:var(--ok)} .hint.warn{color:var(--warn)} .hint.bad{color:#ff8c85;font-weight:600}
+
+/* ---------- lote ---------- */
+.lote-sum{display:flex;align-items:center;gap:12px}
+.lote-sum .txt{flex:1;min-width:0}
+.lote-sum .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.lote-sum .v{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lote-sum .btn{min-height:44px}
+.rev-row .btn{min-width:56px;font-size:24px}
+.rev-row .inp{text-align:center;font-size:22px;font-weight:700;font-family:var(--mono)}
+.scanbtns{margin-bottom:6px}
+.scanbtns .btn{flex-direction:column;gap:4px;min-height:84px}
+.scanbtns .btn .ic{font-size:28px}
+.gal{display:block;text-align:center;margin:0 auto 10px}
+.last{font-size:13.5px;color:var(--muted);padding:2px 4px 0}
+.last b{color:var(--text)}
+
+/* ---------- barra de guardar ---------- */
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,17,23,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.savebar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:10px}
+
+/* ---------- registros ---------- */
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{padding:6px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);font-size:13.5px}
+.pill.warn{background:var(--warn-soft);border-color:rgba(227,179,65,.45);color:#f2d27a}
+.pill.ok{background:var(--ok-soft);border-color:rgba(63,185,80,.45);color:#8fe0a0}
+.exp{display:grid;gap:10px;margin-top:12px}
+.note{font-size:13px;color:var(--muted);margin:8px 2px 0}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:14px}
+th,td{padding:11px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--border)}
+th{position:sticky;top:0;background:var(--surface2);font-size:12.5px;color:var(--muted);font-weight:600;z-index:1}
+td.mono{font-family:var(--mono);font-size:13.5px}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--surface);font-weight:700;border-right:1px solid var(--border)}
+th:first-child{background:var(--surface2);z-index:2}
+tbody tr{cursor:pointer}
+tbody tr:active td{background:var(--surface2)}
+td.obs{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+details.card > summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:28px}
+details.card > summary::-webkit-details-marker{display:none}
+details.card > summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+details.card[open] > summary::after{transform:rotate(180deg)}
+details.card[open] > summary{margin-bottom:12px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--border);font-size:15.5px}
+.sw input{width:24px;height:24px;accent-color:var(--accent);flex:none}
+.stack{display:grid;gap:10px;margin-top:14px}
+
+/* ---------- escáner ---------- */
+.scanner{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.scan-head{display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 10px 10px}
+.stat{flex:1 1 0;min-width:0;padding:7px 9px;border-radius:10px;background:#151a21;border:1px solid #2b3440}
+.stat b{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.stat span{display:block;font:600 12.5px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbd5df}
+.stat.done{border-color:var(--ok);background:rgba(63,185,80,.16)}
+.stat.done b{color:#8fe0a0}
+.viewport{position:relative;flex:1;overflow:hidden;background:#000}
+.viewport video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.guide{position:absolute;left:50%;top:46%;width:88%;height:26%;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.92);border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.42);transition:border-color .15s}
+.guide.flash{border-color:var(--ok);box-shadow:0 0 0 200vmax rgba(0,50,15,.5)}
+.laser{position:absolute;left:5%;right:5%;top:50%;height:2px;background:#ff4b4b;box-shadow:0 0 10px #ff4b4b;animation:laser 1.6s ease-in-out infinite}
+@keyframes laser{0%,100%{transform:translateY(-28px)}50%{transform:translateY(28px)}}
+.scan-msg{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.72);font-size:15px;text-align:center;font-weight:600}
+.scan-msg.ok{background:rgba(25,90,40,.9)}
+.scan-msg.warn{background:rgba(120,85,0,.92)}
+.scan-tip{position:absolute;left:12px;right:12px;top:10px;font-size:12.5px;text-align:center;color:#d5dde6;text-shadow:0 1px 3px #000}
+.scan-ctrl{display:flex;gap:8px;padding:10px 10px 0;align-items:center;flex-wrap:wrap}
+.scan-ctrl .btn{min-height:46px;font-size:15px;flex:1 1 auto}
+.scan-ctrl .btn.on{background:#5c4a00;border-color:var(--warn);color:#ffe9a3}
+.zoom{display:flex;align-items:center;gap:10px;flex:1 1 100%;color:var(--muted);font-size:14px;padding:4px 2px}
+.zoom input{flex:1;accent-color:var(--accent);height:30px}
+.scan-foot{padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));animation:up .2s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@media (min-width:600px){.modal{align-items:center}.sheet{border-radius:20px;border-bottom:1px solid var(--border)}}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.sheet p{margin:0 0 12px}
+.m-body .field{margin-bottom:12px}
+.m-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.m-actions .primary{grid-column:1/-1;order:9}
+.m-actions.two .primary{grid-column:auto}
+.m-actions.one{grid-template-columns:1fr}
+.m-actions.stack{grid-template-columns:1fr}
+.m-actions.stack .primary{order:0}
+.codebox{font:600 17px var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;word-break:break-all;margin-bottom:12px}
+.warnlist{margin:0;padding-left:20px}
+.warnlist li{margin:6px 0}
+.warnbox{background:var(--warn-soft);border:1px solid rgba(227,179,65,.4);border-radius:10px;padding:10px 12px;color:#f2d27a;font-size:14.5px}
+.res{border-top:1px solid var(--border);padding:10px 0}
+.res:first-of-type{border-top:0}
+.opt{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 4px;border-radius:10px;flex-wrap:wrap}
+.opt input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.opt .mono{font-size:15.5px;font-weight:600}
+.src{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.src.good{background:var(--ok-soft);color:#8fe0a0}
+.dup{font-style:normal;font-size:12px;color:#ff8c85;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--surface2);border-radius:10px;padding:10px;font:12.5px var(--mono);max-height:220px;overflow:auto}
+.m-body details{margin-top:10px}
+.m-body summary{cursor:pointer;color:#7cb1ff;padding:6px 0}
+.mlist{display:grid;gap:6px;margin:4px 0 12px}
+.mlist .it{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.mlist .it span{flex:1}
+.mlist .it .btn{min-height:42px;min-width:42px;padding:0 10px}
+
+/* ---------- toast y ocupado ---------- */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:80;max-width:calc(100% - 32px);width:max-content;padding:12px 16px;border-radius:12px;background:#2a323d;border:1px solid var(--border);color:var(--text);font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.ok{background:#173d22;border-color:#2c6b3a}
+#toast.warn{background:#4a3a08;border-color:#7a6113}
+#toast.bad{background:#4d1714;border-color:#8a2b25}
+.busy{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:24px}
+.busy .box{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;text-align:center}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--surface2);border-top-color:var(--accent);margin:0 auto 14px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:14px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.bar.indet i{width:35%;animation:indet 1.1s ease-in-out infinite}
+@keyframes indet{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.busy .btn{margin-top:14px;min-height:46px}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Esta página necesita JavaScript.</p></noscript>
+
+<header class="top">
+  <div class="top-in">
+    <h1><span class="logo">▥</span>Revisión ONUs</h1>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="on" data-tab="cap" role="tab">Captura</button>
+      <button type="button" data-tab="reg" role="tab">Registros <span class="badge" id="regCount">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= CAPTURA ================= -->
+  <section id="view-cap">
+    <div class="card" id="loteCard">
+      <div class="lote-sum" id="loteSum">
+        <div class="txt">
+          <div class="k">Lote actual</div>
+          <div class="v" id="loteTxt"></div>
+        </div>
+        <button type="button" class="btn" id="btnLoteCambiar">Cambiar</button>
+      </div>
+      <div id="loteEdit" hidden>
+        <div class="field">
+          <label class="lbl" for="selSuc">Sucursal</label>
+          <div class="row">
+            <select class="inp" id="selSuc"></select>
+            <button type="button" class="btn sq" id="btnAddSuc" aria-label="Agregar sucursal">+</button>
+          </div>
+          <button type="button" class="linkbtn" id="btnManSuc2">Administrar sucursales</button>
+        </div>
+        <div class="field">
+          <span class="lbl">Marca ONU</span>
+          <div class="chips" id="marcaChips"></div>
+        </div>
+        <button type="button" class="btn primary block" id="btnLoteOk">Usar este lote</button>
+      </div>
+    </div>
+
+    <div class="grid2 scanbtns">
+      <button type="button" class="btn big primary" id="btnScan"><span class="ic">📷</span>Escanear</button>
+      <button type="button" class="btn big" id="btnFoto"><span class="ic">🔤</span>Foto de etiqueta</button>
+    </div>
+    <button type="button" class="linkbtn gal" id="btnGaleria">o elegir una foto de la galería</button>
+    <input type="file" id="fileFoto" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fileGaleria" accept="image/*" hidden>
+
+    <div class="card">
+      <div class="field">
+        <label class="lbl" for="fRev"># de revisión</label>
+        <div class="row rev-row">
+          <button type="button" class="btn" id="revMinus" aria-label="Restar uno">−</button>
+          <input class="inp" id="fRev" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+          <button type="button" class="btn" id="revPlus" aria-label="Sumar uno">+</button>
+        </div>
+        <div class="hint" id="hRev"></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="fMac">MAC Address</label>
+        <input class="inp mono" id="fMac" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="XX:XX:XX:XX:XX:XX">
+        <div class="hint" id="hMac"></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="fSerie"># Serie</label>
+        <input class="inp mono" id="fSerie" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="DF18-… / 2203…">
+        <div class="hint" id="hSerie"></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="fPon">PON S/N</label>
+        <input class="inp mono" id="fPon" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="CDTC… / TDTC…">
+        <div class="hint" id="hPon"></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="fPot">Potencia recibida (-dBm)</label>
+        <input class="inp" id="fPot" autocomplete="off" enterkeyhint="next">
+        <div class="chips mt"><button type="button" class="chip" id="chipPot">Sin informacion</button></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="fObs">Observaciones</label>
+        <div class="chips" id="obsChips"></div>
+        <input class="inp" id="fObs" autocomplete="off" enterkeyhint="done" placeholder="Escribe otra observación…" style="margin-top:10px">
+      </div>
+    </div>
+    <div class="last" id="lastSaved"></div>
+  </section>
+
+  <!-- ================= REGISTROS ================= -->
+  <section id="view-reg" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="field">
+        <label class="lbl" for="selScope">Mostrar / exportar</label>
+        <select class="inp" id="selScope">
+          <option value="all">Todos los registros</option>
+          <option value="suc">Solo la sucursal del lote</option>
+          <option value="today">Solo los capturados hoy</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl" for="q">Buscar</label>
+        <input class="inp" id="q" type="search" placeholder="MAC, serie, PON, # revisión…" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <div class="exp">
+        <button type="button" class="btn primary big" id="btnExport">⬇︎ Exportar Excel</button>
+        <button type="button" class="btn" id="btnShare" hidden>Compartir Excel (WhatsApp, correo…)</button>
+        <button type="button" class="btn" id="btnCopy">Copiar para pegar en Excel</button>
+        <label class="sw" style="border:0;min-height:40px"><span>Incluir encabezados al copiar</span><input type="checkbox" id="chkHeader"></label>
+      </div>
+      <p class="note">Si Excel convierte una serie Tenda a algo como 2.203E+17, da formato <b>Texto</b> a la columna “# Serie” antes de pegar, o usa “Exportar Excel”.</p>
+    </div>
+
+    <div class="tablewrap" id="tableWrap"></div>
+    <p class="note">Toca una fila para editarla o borrarla.</p>
+
+    <details class="card" style="margin-top:16px">
+      <summary>Ajustes</summary>
+      <label class="sw"><span>Sonido al leer un código</span><input type="checkbox" id="setSound"></label>
+      <label class="sw"><span>Vibrar al leer un código</span><input type="checkbox" id="setVib"></label>
+      <label class="sw"><span>Cerrar la cámara al tener MAC + Serie + PON</span><input type="checkbox" id="setAuto"></label>
+      <div class="stack">
+        <button type="button" class="btn block" id="btnManSuc">Administrar sucursales</button>
+        <button type="button" class="btn block" id="btnManMarca">Administrar marcas</button>
+        <button type="button" class="btn danger block" id="btnWipe">Borrar todos los registros</button>
+      </div>
+      <p class="note">Los datos se guardan solo en este teléfono y en este navegador. Exporta tu Excel seguido como respaldo.</p>
+    </details>
+  </section>
+</main>
+
+<div class="savebar" id="saveBar">
+  <div class="in">
+    <button type="button" class="btn" id="btnClear">Limpiar</button>
+    <button type="button" class="btn ok big" id="btnSave">✓ Guardar y siguiente</button>
+  </div>
+</div>
+
+<!-- ================= ESCÁNER ================= -->
+<div class="scanner" id="scanner" hidden>
+  <div class="scan-head">
+    <div class="stat" id="st-mac"><b>MAC</b><span>—</span></div>
+    <div class="stat" id="st-serie"><b># Serie</b><span>—</span></div>
+    <div class="stat" id="st-pon"><b>PON S/N</b><span>—</span></div>
+  </div>
+  <div class="viewport">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="guide" id="guide"><div class="laser"></div></div>
+    <div class="scan-tip" id="scanTip">¿Se ve borroso? Aleja el celular unos 15 cm y usa el zoom.</div>
+    <div class="scan-msg" id="scanMsg">Abriendo cámara…</div>
+  </div>
+  <div class="scan-ctrl">
+    <button type="button" class="btn" id="btnTorch" hidden>🔦 Linterna</button>
+    <button type="button" class="btn" id="btnCam" hidden>🔄 Cámara</button>
+    <div class="zoom" id="zoomBox" hidden><span>Zoom</span><input type="range" id="zoom" min="1" max="2" step="0.1"></div>
+  </div>
+  <div class="scan-foot"><button type="button" class="btn big primary block" id="btnScanDone">Listo</button></div>
+</div>
+
+<!-- ================= MODAL / AVISOS ================= -->
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div class="m-body" id="mBody"></div>
+    <div class="m-actions" id="mActions"></div>
+  </div>
+</div>
+<div class="busy" id="busy" hidden>
+  <div class="box">
+    <div class="spin"></div>
+    <div id="busyTxt">Procesando…</div>
+    <div class="bar indet" id="busyBar"><i></i></div>
+    <button type="button" class="btn block" id="busyCancel" hidden>Cancelar</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   Utilidades
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up = s => String(s == null ? '' : s).toUpperCase().trim();
+const tick = () => new Promise(r => setTimeout(r, 0));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sortEs = a => a.slice().sort((x, y) => x.localeCompare(y, 'es', {sensitivity: 'base'}));
+const alnum = s => up(s).replace(/[^0-9A-Z]/g, '');
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/* =====================================================================
+   Constantes
+   ===================================================================== */
+const FIELDS = ['mac', 'serie', 'pon'];
+const FIELD_NAME = {mac: 'MAC', serie: '# Serie', pon: 'PON S/N'};
+const INPUT_ID = {mac: 'fMac', serie: 'fSerie', pon: 'fPon'};
+const HINT_ID = {mac: 'hMac', serie: 'hSerie', pon: 'hPon'};
+const OBS = ['No enciende', 'Enciende, trabado', 'Sin Configuracion WAN', 'Daño en antena', 'Puerto PON dañado'];
+const DEF_POT = 'Sin informacion';
+const DEF_OBS = 'No enciende';
+// Encabezados del Excel, en el orden exacto pedido
+const HEADERS = ['# de revision', 'Sucursal', 'Marca ONU', 'MAC Addres', '# Serie', 'PON S/N', 'Potencia recibida (-dBm)', 'Observaciones'];
+const VENDOR_BRAND = {CDTC: 'Cdata', TDTC: 'Tenda'};
+const KNOWN_VENDORS = ['CDTC', 'TDTC', 'HWTC', 'ZTEG', 'ALCL', 'FHTT'];
+const KNOWN_BRANDS = ['Cdata', 'Tenda'];
+const DEFAULT_SUC = ['Carrizo', 'Culiacán', 'Escuinapa', 'Guamúchil', 'Guasave', 'Guaymas', 'Hermosillo', 'La Cruz', 'Los Mochis', 'Mazatlán', 'Navojoa', 'Obregón', 'Puerto Peñasco', 'San Blas', 'Yécora'];
+const KEY = {rec: 'onuRev.v1.records', set: 'onuRev.v1.settings', draft: 'onuRev.v1.draft'};
+
+const LIBS = {
+  zxing: ['https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js',
+          'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'],
+  ocr:   ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+          'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js'],
+  xlsx:  ['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+          'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],
+};
+
+/* =====================================================================
+   Almacenamiento (localStorage)
+   ===================================================================== */
+let storageOk = true;
+function load(k, def) {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; }
+}
+function store(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); storageOk = true; return true; }
+  catch (e) {
+    if (storageOk) toast('⚠ No se pudo guardar en el teléfono. Exporta tu Excel cuanto antes.', 'bad', 6000);
+    storageOk = false; return false;
+  }
+}
+let records = load(KEY.rec, []);
+if (!Array.isArray(records)) records = [];
+const S = Object.assign({
+  sucursales: DEFAULT_SUC.slice(), marcas: KNOWN_BRANDS.slice(), sucursal: '', marca: '', nextRev: 1,
+  sound: true, vib: true, autoClose: true, scope: 'all', withHeader: false, lastExport: 0, camId: '', zoom: 0,
+}, load(KEY.set, {}));
+let draft = Object.assign({rev: '', mac: '', serie: '', pon: '', pot: DEF_POT, obs: DEF_OBS}, load(KEY.draft, {}));
+if (!draft.rev) draft.rev = String(S.nextRev);
+const saveSettings = () => store(KEY.set, S);
+const saveRecords = () => store(KEY.rec, records);
+let draftTimer = 0;
+const storeDraft = () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => store(KEY.draft, draft), 250); };
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+/* =====================================================================
+   Carga de librerías desde CDN (solo cuando se necesitan)
+   ===================================================================== */
+const libPromises = {};
+function injectScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+    s.onload = () => res();
+    s.onerror = () => { s.remove(); rej(new Error('No cargó ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+function loadLib(name) {
+  if (libPromises[name]) return libPromises[name];
+  const p = (async () => {
+    for (const url of LIBS[name]) {
+      try { await injectScript(url); return; } catch (e) { /* probar el siguiente CDN */ }
+    }
+    throw new Error('No se pudo descargar una librería necesaria. Revisa tu conexión a internet e inténtalo de nuevo.');
+  })();
+  libPromises[name] = p;
+  p.catch(() => { delete libPromises[name]; });
+  return p;
+}
+
+/* =====================================================================
+   Reglas de clasificación (solo expresiones regulares)
+   ===================================================================== */
+const MAC_RX = [
+  /^[0-9A-F]{12}$/,                                        // 1C5F2BA6F594
+  /^[0-9A-F]{2}([:\-. ])[0-9A-F]{2}(?:\1[0-9A-F]{2}){4}$/,  // 1C:5F:2B:A6:F5:94  1C-5F-…
+  /^[0-9A-F]{4}([.:\-])[0-9A-F]{4}\1[0-9A-F]{4}$/,         // 1C5F.2BA6.F594
+  /^[0-9A-F]{6}[:\-][0-9A-F]{6}$/,                         // 1C5F2B-A6F594
+];
+const fmtMac = h => h.match(/../g).join(':');
+function normMac(s) {
+  const t = up(s);
+  return MAC_RX.some(rx => rx.test(t)) ? fmtMac(t.replace(/[^0-9A-F]/g, '')) : '';
+}
+function hexAscii(h) {
+  let s = '';
+  for (let i = 0; i < h.length; i += 2) s += String.fromCharCode(parseInt(h.substr(i, 2), 16));
+  return s;
+}
+// PON S/N: 4 letras + 8 hex (también acepta 7 hex y la forma hexadecimal de 16: 43445443xxxxxxxx = CDTCxxxxxxxx)
+function normPon(s) {
+  const t = up(s).replace(/[\s\-:]/g, '');
+  let m = t.match(/^([A-Z]{4})([0-9A-F]{7,8})$/);
+  if (m) return m[1] + m[2];
+  m = t.match(/^([0-9A-F]{8})([0-9A-F]{8})$/);
+  if (m) { const v = hexAscii(m[1]); if (/^[A-Z]{4}$/.test(v)) return v + m[2]; }
+  return '';
+}
+// Serie: Cdata "DF18-xxxxxxxx" | Tenda 15-20 dígitos
+function normSerie(s) {
+  const t = up(s).replace(/\s+/g, '');
+  const m = t.match(/^(DF\d{2})-?([0-9A-Z]{6,14})$/);
+  if (m) return {value: m[1] + '-' + m[2], brand: 'Cdata'};
+  if (/^\d{15,20}$/.test(t)) return {value: t, brand: 'Tenda'};
+  return null;
+}
+function classifyValue(v) {
+  const s = normSerie(v);
+  if (s && s.brand === 'Cdata') return {field: 'serie', value: s.value, brand: 'Cdata'}; // va antes que MAC: DF186A616EA5 también son 12 hex
+  const mac = normMac(v);
+  if (mac) return {field: 'mac', value: mac};
+  const pon = normPon(v);
+  if (pon) return {field: 'pon', value: pon, brand: VENDOR_BRAND[pon.slice(0, 4)]};
+  if (s) return {field: 'serie', value: s.value, brand: s.brand};
+  return null;
+}
+// Quita prefijos tipo "MAC:", "SN:", "GPON SN:" y devuelve una pista del campo
+const PREFIX_RULES = [
+  [/^[GXE]?PON\s*[-_]?\s*(?:S\/?N|SERIAL)\s*[:=#.\-]?\s*/, 'pon'],
+  [/^(?:(?:LAN|WAN|WLAN|ETH)\s*)?MAC(?:\s*ADD?RE?SS?)?\s*[:=#.\-]?\s*/, 'mac'],
+  [/^(?:S\/N|SN|SERIAL(?:\s*NO\.?|\s*NUMBER)?|(?:NO\.?\s*(?:DE\s*)?)?SERIE)\s*[:=#.\-]?\s*/, 'serie'],
+];
+function stripPrefix(s) {
+  for (const [rx, hint] of PREFIX_RULES) {
+    const m = s.match(rx);
+    if (m && s.length > m[0].length) return {value: s.slice(m[0].length).trim(), hint};
+  }
+  return {value: s, hint: null};
+}
+// Clasifica el texto de un código de barras (puede traer uno o varios valores)
+function extractFromCode(text) {
+  const t = up(text).replace(/[\u0000-\u001F\u007F]+/g, '\n');
+  const one = s => { const p = stripPrefix(s.trim()); return {r: p.value ? classifyValue(p.value) : null, hint: p.hint, value: p.value}; };
+  const whole = one(t);
+  if (whole.r) return {found: [whole.r], hint: whole.hint, value: whole.value};
+  const found = [];
+  const push = r => { if (r && !found.some(f => f.field === r.field && f.value === r.value)) found.push(r); };
+  for (const part of t.split(/[\n;,|&\t]+/).map(x => x.trim()).filter(Boolean)) {
+    const a = one(part);
+    if (a.r) { push(a.r); continue; }
+    for (const w of part.split(/\s+/)) push(one(w).r);
+  }
+  return {found, hint: whole.hint, value: whole.value};
+}
+
+/* ---------- Reglas para texto de OCR (más tolerantes: O→0, I/L→1) ---------- */
+const fixHex = s => s.replace(/O/g, '0').replace(/[IL]/g, '1');
+const ham = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; };
+function fixVendor(p) {
+  const q = p.replace(/0/g, 'O').replace(/1/g, 'I').replace(/5/g, 'S').replace(/8/g, 'B').replace(/2/g, 'Z').replace(/6/g, 'G');
+  if (!/^[A-Z]{4}$/.test(q)) return '';
+  if (KNOWN_VENDORS.includes(q)) return q;
+  const near = KNOWN_VENDORS.filter(v => ham(v, q) === 1);
+  if (near.length === 1) return near[0];
+  const pref = S.marca === 'Tenda' ? 'TDTC' : S.marca === 'Cdata' ? 'CDTC' : '';
+  return near.includes(pref) ? pref : '';
+}
+function macFromLoose(s) {
+  const h = fixHex(s).replace(/[^0-9A-F]/g, '');
+  if (h.length !== 12 || /^0+$/.test(h)) return '';
+  if (parseInt(h[1], 16) % 2 === 1) return ''; // MAC multicast: un equipo nunca la trae
+  return fmtMac(h);
+}
+function parseOcr(text) {
+  const T = up(text).replace(/[\u2010-\u2015\u2212]/g, '-');
+  const cand = {mac: [], serie: [], pon: []};
+  const add = (f, v) => { if (v && !cand[f].includes(v)) cand[f].push(v); };
+  const H = '[0-9A-FOIL]', B = '(?:^|[^0-9A-Z])', E = '(?![0-9A-Z])';
+  let m, rx;
+  // MAC con etiqueta "MAC"
+  rx = new RegExp('MAC[A-Z]{0,8}[^0-9A-Z\\n]{0,6}(' + H + '{2}(?:\\s?[:\\-.]?\\s?' + H + '{2}){5})' + E, 'g');
+  while ((m = rx.exec(T))) add('mac', macFromLoose(m[1]));
+  // MAC con separadores : o -
+  rx = new RegExp(B + '(' + H + '{2}(?:\\s?[:\\-]\\s?' + H + '{2}){5})' + E, 'g');
+  while ((m = rx.exec(T))) add('mac', macFromLoose(m[1]));
+  // Serie Cdata (DF18-…)
+  rx = new RegExp(B + '[D0O]F\\s?([0-9ILB]{2})\\s?[-~=_]?\\s?([0-9A-Z]{6,14})' + E, 'g');
+  while ((m = rx.exec(T))) add('serie', 'DF' + m[1].replace(/[IL]/g, '1').replace(/B/g, '8') + '-' + fixHex(m[2]));
+  // Serie Tenda (15-20 dígitos)
+  rx = new RegExp(B + '([0-9OILSBZ]{15,20})' + E, 'g');
+  while ((m = rx.exec(T))) if (m[1].replace(/[0-9]/g, '').length <= 2) add('serie', fixHex(m[1]).replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2'));
+  // PON S/N (fabricantes conocidos: CDTC, TDTC…)
+  rx = new RegExp(B + '([A-Z0-9]{4})\\s?-?\\s?(' + H + '{8}|' + H + '{7})' + E, 'g');
+  while ((m = rx.exec(T))) {
+    const v = fixVendor(m[1]);
+    if (v) add('pon', v + fixHex(m[2])); else rx.lastIndex = m.index + 1;
+  }
+  rx = new RegExp(B + '([0-9A-F]{16})' + E, 'g');
+  while ((m = rx.exec(T))) add('pon', normPon(m[1]));
+  // PON después de la etiqueta "PON SN"/"GPON S/N", tolerando que el OCR duplique un 0 (…DCO0 → …DC0)
+  rx = /PON\s*S?\/?N?[^0-9A-Z\n]{0,4}([A-Z0-9]{4})([0-9A-Z]{7,9})(?![0-9A-Z])/g;
+  while ((m = rx.exec(T))) {
+    const v = fixVendor(m[1]);
+    let h = fixHex(m[2]);
+    if (h.length === 9) h = h.replace(/00/, '0');
+    if (v && /^[0-9A-F]{7,8}$/.test(h)) add('pon', v + h);
+  }
+  // MAC de 12 hex sin separadores (la menos segura, va al final)
+  rx = new RegExp(B + '([0-9A-F]{12})' + E, 'g');
+  while ((m = rx.exec(T))) if (!/^DF\d\d/.test(m[1])) add('mac', macFromLoose(m[1]));
+  // Si el lote es Tenda, las series numéricas primero
+  if (S.marca === 'Tenda') cand.serie.sort((a, b) => (/^\d/.test(b) ? 1 : 0) - (/^\d/.test(a) ? 1 : 0));
+  return cand;
+}
+
+/* =====================================================================
+   Duplicados y validación
+   ===================================================================== */
+const sameVal = (a, b) => alnum(a) !== '' && alnum(a) === alnum(b);
+function findDup(field, value, excludeId) {
+  const v = alnum(value);
+  if (!v) return null;
+  return records.find(r => r.id !== excludeId && alnum(r[field]) === v) || null;
+}
+function fieldStatus(f, v, excludeId) {
+  if (!v) return {cls: '', msg: ''};
+  const msgs = [];
+  let cls = 'ok';
+  const knownBrand = KNOWN_BRANDS.includes(S.marca);
+  if (f === 'mac') {
+    if (!normMac(v)) { cls = 'warn'; msgs.push('Formato no reconocido (deben ser 12 caracteres hex)'); }
+    else msgs.push('✓ MAC válida');
+  } else if (f === 'pon') {
+    const p = normPon(v);
+    if (!p) { cls = 'warn'; msgs.push('Formato no reconocido (4 letras + 8 hex)'); }
+    else {
+      const b = VENDOR_BRAND[p.slice(0, 4)];
+      if (b && knownBrand && b !== S.marca) { cls = 'warn'; msgs.push(`Parece de ${b}, pero el lote es ${S.marca}`); }
+      else msgs.push('✓ PON S/N válido');
+    }
+  } else if (f === 'serie') {
+    const s = normSerie(v);
+    if (!s) { if (knownBrand) { cls = 'warn'; msgs.push('Formato no reconocido (Cdata: DF18-…, Tenda: ~18 dígitos)'); } }
+    else if (knownBrand && s.brand !== S.marca) { cls = 'warn'; msgs.push(`Parece serie ${s.brand}, pero el lote es ${S.marca}`); }
+    else msgs.push('✓ Serie ' + s.brand);
+  }
+  const d = findDup(f, v, excludeId);
+  if (d) { cls = 'bad'; msgs.length = 0; msgs.push(`⚠ DUPLICADO: ya está en la revisión #${d.rev} (${d.sucursal})`); }
+  return {cls, msg: msgs.join(' · ')};
+}
+function collectWarnings(rec, excludeId) {
+  const w = [];
+  if (!rec.mac && !rec.serie && !rec.pon) w.push('No capturaste MAC, serie ni PON.');
+  else {
+    if (!rec.mac) w.push('Falta la MAC.');
+    if (!rec.serie) w.push('Falta el # de serie.');
+  }
+  if (rec.mac && !normMac(rec.mac)) w.push('La MAC no tiene formato válido: ' + rec.mac);
+  FIELDS.forEach(f => {
+    const d = findDup(f, rec[f], excludeId);
+    if (d) w.push(`${FIELD_NAME[f]} duplicado: ya está en la revisión #${d.rev} (${d.sucursal}).`);
+  });
+  if (records.some(r => r.id !== excludeId && Number(r.rev) === Number(rec.rev))) w.push(`Ya existe un registro con la revisión #${rec.rev}.`);
+  return w;
+}
+const cleanField = (f, v) => f === 'mac' ? (normMac(v) || up(v)) : f === 'pon' ? (normPon(v) || up(v)) : ((normSerie(v) || {}).value || up(v));
+
+/* =====================================================================
+   Avisos: toast, sonido, vibración
+   ===================================================================== */
+let toastTimer = 0;
+function toast(msg, kind = '', ms = 2600) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'show ' + kind;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, ms);
+}
+let actx = null;
+function unlockAudio() {
+  try {
+    if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+    if (actx && actx.state === 'suspended') actx.resume();
+  } catch (e) {}
+}
+function tone(freq, dur, at = 0, type = 'sine', vol = 0.22) {
+  if (!actx) return;
+  const t = actx.currentTime + at, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + dur + 0.03);
+}
+// Vibración en iPhone (iOS 18+): truco del interruptor nativo; en iOS viejos simplemente no hace nada
+function iosHaptic(times) {
+  for (let i = 0; i < times; i++) setTimeout(() => {
+    try {
+      const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none';
+      const c = document.createElement('input'); c.type = 'checkbox'; c.setAttribute('switch', '');
+      l.appendChild(c); document.head.appendChild(l); l.click(); l.remove();
+    } catch (e) {}
+  }, i * 130);
+}
+function feedback(kind) {
+  if (S.sound) {
+    unlockAudio();
+    if (kind === 'ok') { tone(1568, 0.08); tone(2093, 0.11, 0.07); }
+    else if (kind === 'warn') { tone(880, 0.12, 0, 'triangle'); tone(880, 0.12, 0.18, 'triangle'); }
+    else if (kind === 'unknown') { tone(523, 0.1, 0, 'triangle'); tone(392, 0.16, 0.11, 'triangle'); }
+    else tone(196, 0.3, 0, 'square', 0.12);
+  }
+  if (S.vib) {
+    if (navigator.vibrate) { try { navigator.vibrate(kind === 'ok' ? 70 : [90, 70, 90]); } catch (e) {} }
+    else if (IS_IOS) iosHaptic(kind === 'ok' ? 1 : 2);
+  }
+}
+document.addEventListener('touchend', unlockAudio, {passive: true});
+document.addEventListener('click', unlockAudio);
+
+/* =====================================================================
+   Modal genérico
+   ===================================================================== */
+let modalResolve = null, modalDismiss = null, modalClick = null;
+function openModal({title = '', html = '', buttons = [{label: 'Aceptar', value: true, cls: 'primary'}], dismiss = null, stack = false, onClick = null, onOpen = null}) {
+  if (modalResolve) closeModal(modalDismiss);
+  return new Promise(res => {
+    $('#mTitle').textContent = title;
+    $('#mBody').innerHTML = html;
+    const act = $('#mActions');
+    act.innerHTML = '';
+    act.className = 'm-actions' + (stack ? ' stack' : buttons.length === 1 ? ' one' : buttons.length === 2 ? ' two' : '');
+    buttons.forEach(b => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'btn ' + (b.cls || '');
+      el.innerHTML = b.html || esc(b.label);
+      el.onclick = () => {
+        const v = typeof b.value === 'function' ? b.value() : b.value;
+        if (v === undefined) return; // validación falló: no cerrar
+        closeModal(v);
+      };
+      act.appendChild(el);
+    });
+    modalResolve = res; modalDismiss = dismiss; modalClick = onClick;
+    $('#modal').hidden = false;
+    document.body.classList.add('noscroll');
+    if (onOpen) onOpen();
+  });
+}
+function closeModal(v) {
+  $('#modal').hidden = true;
+  if ($('#scanner').hidden) document.body.classList.remove('noscroll');
+  const r = modalResolve;
+  modalResolve = null; modalClick = null;
+  if (r) r(v);
+}
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(modalDismiss); });
+$('#mBody').addEventListener('click', e => { if (modalClick) modalClick(e); });
+const alertBox = (title, html) => openModal({title, html: '<p>' + html + '</p>', buttons: [{label: 'Entendido', value: true, cls: 'primary'}], dismiss: true});
+const confirmBox = (title, html, okLabel = 'Sí', okCls = 'primary') =>
+  openModal({title, html, buttons: [{label: 'Cancelar', value: false}, {label: okLabel, value: true, cls: okCls}], dismiss: false});
+function promptBox(title, label, placeholder = '', initial = '') {
+  return openModal({
+    title,
+    html: `<label class="lbl" for="mInput">${esc(label)}</label><input class="inp" id="mInput" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(initial)}">`,
+    buttons: [{label: 'Cancelar', value: null}, {label: 'Aceptar', cls: 'primary', value: () => { const v = $('#mInput').value.trim(); if (!v) { $('#mInput').focus(); return undefined; } return v; }}],
+    dismiss: null,
+    onOpen: () => {
+      const i = $('#mInput');
+      setTimeout(() => i.focus(), 60);
+      i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#mActions .primary').click(); } });
+    },
+  });
+}
+
+/* =====================================================================
+   Pantalla de "ocupado" (OCR, Excel…)
+   ===================================================================== */
+let busyCancelFn = null;
+function showBusy(text, cancelFn = null) {
+  $('#busy').hidden = false;
+  setBusy(text, null);
+  busyCancelFn = cancelFn;
+  $('#busyCancel').hidden = !cancelFn;
+}
+function setBusy(text, pct) {
+  if (text) $('#busyTxt').textContent = text;
+  const bar = $('#busyBar');
+  if (pct == null) { bar.classList.add('indet'); bar.firstElementChild.style.width = ''; }
+  else { bar.classList.remove('indet'); bar.firstElementChild.style.width = Math.round(pct * 100) + '%'; }
+}
+function hideBusy() { $('#busy').hidden = true; busyCancelFn = null; }
+$('#busyCancel').addEventListener('click', () => { if (busyCancelFn) busyCancelFn(); hideBusy(); });
+
+/* =====================================================================
+   Lote (sucursal + marca)
+   ===================================================================== */
+let loteEditing = false;
+function renderLote() {
+  const ready = !!(S.sucursal && S.marca);
+  const editing = loteEditing || !ready;
+  $('#loteSum').hidden = editing;
+  $('#loteEdit').hidden = !editing;
+  $('#loteTxt').textContent = ready ? `${S.sucursal} · ${S.marca}` : '';
+  const list = sortEs(S.sucursales);
+  $('#selSuc').innerHTML = '<option value="">— Elige la sucursal —</option>' +
+    list.map(s => `<option value="${esc(s)}"${s === S.sucursal ? ' selected' : ''}>${esc(s)}</option>`).join('');
+  $('#marcaChips').innerHTML = S.marcas.map(m => `<button type="button" class="chip${m === S.marca ? ' on' : ''}" data-marca="${esc(m)}">${esc(m)}</button>`).join('') +
+    '<button type="button" class="chip add" data-marca-add="1">+ Otra</button>';
+}
+$('#selSuc').addEventListener('change', e => { S.sucursal = e.target.value; saveSettings(); updateHints(); });
+$('#marcaChips').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.marcaAdd) {
+    const v = await promptBox('Nueva marca', 'Nombre de la marca', 'Ej. Huawei');
+    if (!v) return;
+    const ex = S.marcas.find(m => m.toLowerCase() === v.toLowerCase());
+    if (!ex) S.marcas.push(v);
+    S.marca = ex || v;
+  } else S.marca = b.dataset.marca;
+  saveSettings(); renderLote(); updateHints();
+});
+$('#btnAddSuc').addEventListener('click', addSucursal);
+async function addSucursal() {
+  const v = await promptBox('Nueva sucursal', 'Nombre de la sucursal', 'Ej. Los Mochis');
+  if (!v) return;
+  const ex = S.sucursales.find(s => s.toLowerCase() === v.toLowerCase());
+  if (!ex) S.sucursales.push(v);
+  S.sucursal = ex || v;
+  saveSettings(); renderLote();
+  toast(ex ? 'Esa sucursal ya existía, quedó seleccionada' : '✓ Sucursal agregada', 'ok');
+}
+$('#btnLoteOk').addEventListener('click', () => {
+  if (!S.sucursal) return toast('Elige la sucursal', 'warn');
+  if (!S.marca) return toast('Elige la marca', 'warn');
+  loteEditing = false; renderLote();
+});
+$('#btnLoteCambiar').addEventListener('click', () => { loteEditing = true; renderLote(); });
+
+function manageList(kind) {
+  const isSuc = kind === 'suc';
+  const listOf = () => isSuc ? sortEs(S.sucursales) : S.marcas.slice();
+  const body = () => `<div class="mlist">${listOf().map(n => `<div class="it"><span>${esc(n)}</span><button type="button" class="btn danger" data-del="${esc(n)}" aria-label="Quitar">🗑</button></div>`).join('') || '<p class="muted">Sin elementos.</p>'}</div>
+    <div class="row"><input class="inp" id="mAdd" placeholder="${isSuc ? 'Nueva sucursal' : 'Nueva marca'}" autocomplete="off"><button type="button" class="btn primary" data-add="1">Agregar</button></div>
+    <p class="note">Quitar una ${isSuc ? 'sucursal' : 'marca'} no borra los registros ya capturados.</p>`;
+  const rerender = () => { $('#mBody').innerHTML = body(); };
+  openModal({
+    title: isSuc ? 'Sucursales' : 'Marcas', html: body(), buttons: [{label: 'Cerrar', value: true, cls: 'primary'}], dismiss: true,
+    onClick: e => {
+      const del = e.target.closest('[data-del]');
+      if (del) {
+        const n = del.dataset.del;
+        if (isSuc) { S.sucursales = S.sucursales.filter(x => x !== n); if (S.sucursal === n) S.sucursal = ''; }
+        else { S.marcas = S.marcas.filter(x => x !== n); if (S.marca === n) S.marca = ''; }
+        saveSettings(); rerender(); renderLote();
+      } else if (e.target.closest('[data-add]')) {
+        const v = $('#mAdd').value.trim();
+        if (!v) return $('#mAdd').focus();
+        const arr = isSuc ? S.sucursales : S.marcas;
+        if (!arr.some(x => x.toLowerCase() === v.toLowerCase())) arr.push(v);
+        saveSettings(); rerender(); renderLote();
+      }
+    },
+  });
+}
+$('#btnManSuc').addEventListener('click', () => manageList('suc'));
+$('#btnManSuc2').addEventListener('click', () => manageList('suc'));
+$('#btnManMarca').addEventListener('click', () => manageList('marca'));
+
+/* =====================================================================
+   Formulario de captura
+   ===================================================================== */
+function fillForm() {
+  $('#fRev').value = draft.rev;
+  FIELDS.forEach(f => { $('#' + INPUT_ID[f]).value = draft[f]; });
+  $('#fPot').value = draft.pot;
+  $('#fObs').value = draft.obs;
+  renderChips(); updateHints(); renderScanStats();
+}
+function readForm() {
+  draft.rev = $('#fRev').value.trim();
+  FIELDS.forEach(f => { draft[f] = $('#' + INPUT_ID[f]).value; });
+  draft.pot = $('#fPot').value;
+  draft.obs = $('#fObs').value;
+}
+function renderChips() {
+  $('#obsChips').innerHTML = OBS.map(o => `<button type="button" class="chip${draft.obs === o ? ' on' : ''}" data-obs="${esc(o)}">${esc(o)}</button>`).join('') +
+    `<button type="button" class="chip add${draft.obs && !OBS.includes(draft.obs) ? ' on' : ''}" data-obs-free="1">✎ Otra</button>`;
+  $('#chipPot').classList.toggle('on', draft.pot === DEF_POT);
+}
+function updateHints() {
+  FIELDS.forEach(f => {
+    const st = fieldStatus(f, draft[f]);
+    const inp = $('#' + INPUT_ID[f]), h = $('#' + HINT_ID[f]);
+    inp.classList.remove('ok', 'warn', 'bad');
+    if (st.cls) inp.classList.add(st.cls);
+    h.className = 'hint ' + st.cls;
+    h.textContent = st.msg;
+  });
+  const rev = parseInt(draft.rev, 10);
+  const dupRev = rev > 0 && records.find(r => Number(r.rev) === rev);
+  $('#hRev').className = 'hint ' + (dupRev ? 'warn' : '');
+  $('#hRev').textContent = dupRev ? `Ya existe la revisión #${rev} (${dupRev.sucursal})` : '';
+}
+function setField(f, v) {
+  draft[f] = v;
+  const inp = $('#' + INPUT_ID[f]);
+  inp.value = v;
+  inp.classList.remove('flash'); void inp.offsetWidth; inp.classList.add('flash');
+  storeDraft(); updateHints(); renderScanStats();
+}
+['fRev', 'fMac', 'fSerie', 'fPon', 'fPot', 'fObs'].forEach(id => {
+  $('#' + id).addEventListener('input', () => { readForm(); storeDraft(); updateHints(); if (id === 'fPot' || id === 'fObs') renderChips(); });
+});
+FIELDS.forEach(f => {
+  const inp = $('#' + INPUT_ID[f]);
+  inp.addEventListener('blur', () => {
+    if (!inp.value.trim()) return;
+    const c = cleanField(f, inp.value);
+    if (c !== inp.value) { inp.value = c; readForm(); storeDraft(); updateHints(); renderScanStats(); }
+  });
+});
+// Enter = pasar al siguiente campo
+const ORDER = ['fRev', 'fMac', 'fSerie', 'fPon', 'fPot', 'fObs'];
+ORDER.forEach((id, i) => $('#' + id).addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (ORDER[i + 1]) $('#' + ORDER[i + 1]).focus(); else e.target.blur();
+}));
+$('#revMinus').addEventListener('click', () => { const n = Math.max(1, (parseInt($('#fRev').value, 10) || 1) - 1); $('#fRev').value = n; readForm(); storeDraft(); updateHints(); });
+$('#revPlus').addEventListener('click', () => { const n = (parseInt($('#fRev').value, 10) || 0) + 1; $('#fRev').value = n; readForm(); storeDraft(); updateHints(); });
+$('#chipPot').addEventListener('click', () => { $('#fPot').value = DEF_POT; readForm(); storeDraft(); renderChips(); });
+$('#obsChips').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.obsFree) { $('#fObs').value = OBS.includes($('#fObs').value) ? '' : $('#fObs').value; $('#fObs').focus(); }
+  else $('#fObs').value = b.dataset.obs;
+  readForm(); storeDraft(); renderChips();
+});
+
+async function saveRecord() {
+  readForm();
+  if (!S.sucursal || !S.marca) {
+    loteEditing = true; renderLote(); showTab('cap');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    return toast('Primero elige la sucursal y la marca del lote', 'warn');
+  }
+  const rev = parseInt(draft.rev, 10);
+  if (!(rev > 0)) { $('#fRev').focus(); return toast('Escribe un # de revisión válido', 'warn'); }
+  const rec = {
+    id: uid(), rev, sucursal: S.sucursal, marca: S.marca,
+    mac: draft.mac.trim() ? cleanField('mac', draft.mac) : '',
+    serie: draft.serie.trim() ? cleanField('serie', draft.serie) : '',
+    pon: draft.pon.trim() ? cleanField('pon', draft.pon) : '',
+    pot: draft.pot.trim() || DEF_POT,
+    obs: draft.obs.trim() || DEF_OBS,
+    ts: Date.now(),
+  };
+  const warns = collectWarnings(rec);
+  if (warns.length) {
+    feedback('warn');
+    const ok = await confirmBox('Revisa antes de guardar', '<ul class="warnlist">' + warns.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>', 'Guardar de todos modos');
+    if (!ok) return;
+  }
+  records.push(rec);
+  saveRecords();
+  S.nextRev = rev + 1;
+  saveSettings();
+  draft = {rev: String(S.nextRev), mac: '', serie: '', pon: '', pot: DEF_POT, obs: DEF_OBS};
+  store(KEY.draft, draft);
+  fillForm(); renderLast(); renderRecords();
+  feedback('ok');
+  toast(`✓ Guardada la revisión #${rev}`, 'ok');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+$('#btnSave').addEventListener('click', saveRecord);
+$('#btnClear').addEventListener('click', async () => {
+  readForm();
+  if ((draft.mac || draft.serie || draft.pon) && !(await confirmBox('Limpiar campos', '<p>¿Borrar MAC, serie y PON capturados (sin guardar)?</p>', 'Limpiar', 'danger'))) return;
+  draft = Object.assign(draft, {mac: '', serie: '', pon: '', pot: DEF_POT, obs: DEF_OBS});
+  store(KEY.draft, draft); fillForm();
+});
+function renderLast() {
+  const last = records.reduce((a, r) => (!a || r.ts > a.ts ? r : a), null);
+  $('#lastSaved').innerHTML = last
+    ? `Último guardado: <b>#${esc(last.rev)}</b> · ${esc(last.sucursal)} · ${esc(last.mac || last.serie || last.pon || '—')} <button type="button" class="linkbtn" data-edit="${esc(last.id)}">Editar</button>`
+    : '';
+}
+$('#lastSaved').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) editRecord(b.dataset.edit); });
+
+/* =====================================================================
+   Escáner en vivo (BarcodeDetector nativo en Android, ZXing en iPhone)
+   ===================================================================== */
+const scan = {active: false, paused: false, busy: false, stream: null, track: null, timer: 0, closeTimer: 0, detector: null,
+  recent: new Map(), ignore: new Set(), cams: [], camIdx: 0, torch: false, canvas: null, ctx: null};
+let zxLive = null, zxPhoto = null, nativeDetP = null;
+
+function getNativeDetector() {
+  if (nativeDetP) return nativeDetP;
+  nativeDetP = (async () => {
+    if (!('BarcodeDetector' in window)) return null;
+    try {
+      const sup = await window.BarcodeDetector.getSupportedFormats();
+      const want = ['code_128', 'code_39', 'code_93', 'qr_code', 'data_matrix'].filter(f => sup.includes(f));
+      return want.includes('code_128') ? new window.BarcodeDetector({formats: want}) : null;
+    } catch (e) { return null; }
+  })();
+  return nativeDetP;
+}
+function zxMakeReader() {
+  const Z = window.ZXing, F = Z.BarcodeFormat, hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [F.CODE_128, F.CODE_39, F.CODE_93, F.QR_CODE, F.DATA_MATRIX]);
+  hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  const r = new Z.MultiFormatReader();
+  r.setHints(hints);
+  return r;
+}
+function zxDecode(reader, canvas) {
+  const Z = window.ZXing;
+  try {
+    const src = new Z.HTMLCanvasElementLuminanceSource(canvas);
+    return reader.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(src))).getText();
+  } catch (e) { return null; }
+  finally { try { reader.reset(); } catch (e) {} }
+}
+// Recorta del video solo la zona del recuadro, a resolución real de la cámara
+function zxDecodeVideo(v) {
+  const vw = v.videoWidth, vh = v.videoHeight, cw = v.clientWidth, ch = v.clientHeight;
+  const sc = Math.max(cw / vw, ch / vh);
+  const offX = (vw * sc - cw) / 2, offY = (vh * sc - ch) / 2;
+  const gr = $('#guide').getBoundingClientRect(), vr = v.getBoundingClientRect();
+  let x = (gr.left - vr.left + offX) / sc, y = (gr.top - vr.top + offY) / sc, w = gr.width / sc, h = gr.height / sc;
+  y -= h * 0.2; h *= 1.4; // un poco de margen arriba y abajo
+  x = Math.max(0, x); y = Math.max(0, y); w = Math.min(vw - x, w); h = Math.min(vh - y, h);
+  const k = Math.min(1, 1280 / w);
+  const W = Math.max(1, Math.round(w * k)), Hh = Math.max(1, Math.round(h * k));
+  if (!scan.canvas) { scan.canvas = document.createElement('canvas'); scan.ctx = scan.canvas.getContext('2d', {willReadFrequently: true}); }
+  if (scan.canvas.width !== W) scan.canvas.width = W;
+  if (scan.canvas.height !== Hh) scan.canvas.height = Hh;
+  scan.ctx.drawImage(v, x, y, w, h, 0, 0, W, Hh);
+  return zxDecode(zxLive, scan.canvas);
+}
+function setScanMsg(t, kind = '') { const m = $('#scanMsg'); m.textContent = t; m.className = 'scan-msg ' + kind; }
+function renderScanStats() {
+  FIELDS.forEach(f => {
+    const el = $('#st-' + f);
+    el.classList.toggle('done', !!draft[f]);
+    el.lastElementChild.textContent = draft[f] || '—';
+  });
+}
+function flashGuide() { const g = $('#guide'); g.classList.add('flash'); setTimeout(() => g.classList.remove('flash'), 380); }
+function camErrMsg(e) {
+  const n = e && e.name;
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Diste “No permitir” a la cámara.<br><br><b>iPhone:</b> Ajustes › Safari › Cámara › Permitir (o toca “aA” en la barra de dirección › Ajustes del sitio web).<br><b>Android:</b> toca el candado junto a la dirección › Permisos › Cámara › Permitir.<br><br>Luego recarga la página.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'No se encontró una cámara trasera.';
+  if (n === 'NotReadableError') return 'La cámara está ocupada por otra app. Ciérrala e inténtalo otra vez.';
+  return esc((e && e.message) || e || 'Error desconocido');
+}
+async function openScanner() {
+  unlockAudio();
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return alertBox('Cámara no disponible', window.isSecureContext ? 'Este navegador no permite usar la cámara. Usa Safari (iPhone) o Chrome (Android).' : 'La cámara solo funciona si abres la página con <b>https://</b> (por ejemplo desde GitHub Pages).');
+  }
+  $('#scanner').hidden = false;
+  document.body.classList.add('noscroll');
+  Object.assign(scan, {active: true, paused: false, busy: false});
+  scan.recent.clear(); scan.ignore.clear(); clearTimeout(scan.closeTimer);
+  renderScanStats();
+  setScanMsg('Abriendo cámara…');
+  scan.detector = await getNativeDetector();
+  const libP = scan.detector ? Promise.resolve() : loadLib('zxing');
+  libP.catch(() => {});
+  try { await startCamera(S.camId); }
+  catch (e) { closeScanner(); return alertBox('No se pudo abrir la cámara', camErrMsg(e)); }
+  try { await libP; if (!scan.detector && !zxLive) zxLive = zxMakeReader(); }
+  catch (e) { closeScanner(); return alertBox('Falta el lector de códigos', esc(e.message)); }
+  if (!scan.active) return stopStream();
+  setScanMsg(scan.detector ? 'Apunta a la etiqueta (leo varios códigos a la vez)' : 'Centra un código de barras dentro del recuadro');
+  scanLoop();
+}
+async function startCamera(deviceId) {
+  stopStream();
+  const res = {width: {ideal: 1920}, height: {ideal: 1080}};
+  const tries = [];
+  if (deviceId) tries.push(Object.assign({deviceId: {exact: deviceId}}, res));
+  tries.push(Object.assign({facingMode: {ideal: 'environment'}}, res), {facingMode: 'environment'}, true);
+  let lastErr = null;
+  for (const v of tries) {
+    try { scan.stream = await navigator.mediaDevices.getUserMedia({audio: false, video: v}); break; }
+    catch (e) { lastErr = e; if (e.name === 'NotAllowedError' || e.name === 'SecurityError') throw e; }
+  }
+  if (!scan.stream) throw lastErr;
+  if (!scan.active) { stopStream(); return; }
+  const video = $('#video');
+  video.srcObject = scan.stream;
+  try { await video.play(); } catch (e) {}
+  scan.track = scan.stream.getVideoTracks()[0];
+  await setupCamControls();
+}
+function stopStream() {
+  if (scan.stream) scan.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+  scan.stream = null; scan.track = null;
+  $('#video').srcObject = null;
+}
+async function setupCamControls() {
+  const t = scan.track;
+  let caps = {};
+  try { caps = t.getCapabilities ? t.getCapabilities() : {}; } catch (e) {}
+  if (caps.focusMode && caps.focusMode.includes('continuous')) t.applyConstraints({advanced: [{focusMode: 'continuous'}]}).catch(() => {});
+  scan.torch = false;
+  $('#btnTorch').hidden = !caps.torch;
+  $('#btnTorch').classList.remove('on');
+  const zb = $('#zoomBox'), z = $('#zoom');
+  if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+    zb.hidden = false;
+    z.min = caps.zoom.min; z.max = Math.min(caps.zoom.max, 8); z.step = caps.zoom.step || 0.1;
+    const cur = (t.getSettings && t.getSettings().zoom) || caps.zoom.min;
+    const want = S.zoom >= caps.zoom.min && S.zoom <= caps.zoom.max ? S.zoom : cur;
+    z.value = want;
+    if (want !== cur) t.applyConstraints({advanced: [{zoom: Number(want)}]}).catch(() => {});
+  } else zb.hidden = true;
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    let cams = devs.filter(d => d.kind === 'videoinput');
+    const back = cams.filter(d => /back|rear|tras|environment|posterior/i.test(d.label));
+    if (back.length) cams = back;
+    scan.cams = cams;
+    const curId = t.getSettings ? t.getSettings().deviceId : '';
+    scan.camIdx = Math.max(0, cams.findIndex(c => c.deviceId === curId));
+    $('#btnCam').hidden = cams.length < 2;
+    $('#btnCam').textContent = `🔄 Cámara ${scan.camIdx + 1}/${cams.length}`;
+  } catch (e) { $('#btnCam').hidden = true; }
+}
+function closeScanner() {
+  scan.active = false;
+  clearTimeout(scan.timer); clearTimeout(scan.closeTimer);
+  stopStream();
+  $('#scanner').hidden = true;
+  if ($('#modal').hidden) document.body.classList.remove('noscroll');
+}
+async function scanLoop() {
+  if (!scan.active) return;
+  const v = $('#video');
+  let delay = 120;
+  if (!scan.paused && !scan.busy && v.readyState >= 2 && v.videoWidth) {
+    scan.busy = true;
+    const t0 = performance.now();
+    try {
+      let texts = [];
+      if (scan.detector) texts = (await scan.detector.detect(v)).map(b => b.rawValue).filter(Boolean);
+      else if (zxLive) { const t = zxDecodeVideo(v); if (t) texts = [t]; }
+      for (const t of texts) { if (!scan.active || scan.paused) break; handleScanned(t); }
+    } catch (e) {}
+    scan.busy = false;
+    delay = Math.max(40, 140 - (performance.now() - t0));
+  }
+  scan.timer = setTimeout(scanLoop, delay);
+}
+function handleScanned(raw) {
+  const text = String(raw).trim();
+  if (!text || scan.paused) return;
+  const now = Date.now();
+  if ((scan.recent.get(text) || 0) > now - 2500) return;
+  scan.recent.set(text, now);
+  if (scan.ignore.has(text)) return;
+  const res = extractFromCode(text);
+  if (!res.found.length) return askUnknown(text, res);
+  const applied = [], conflicts = [];
+  let warn = '';
+  for (const f of res.found) {
+    const cur = draft[f.field];
+    if (cur && sameVal(cur, f.value)) continue;
+    if (cur) { conflicts.push(f); continue; }
+    setField(f.field, f.value);
+    applied.push(FIELD_NAME[f.field]);
+    const d = findDup(f.field, f.value);
+    if (d) warn = `⚠ ${FIELD_NAME[f.field]} DUPLICADO: ya está en la revisión #${d.rev}`;
+    else if (f.brand && KNOWN_BRANDS.includes(S.marca) && f.brand !== S.marca) warn = `⚠ Parece ${f.brand}, pero el lote es ${S.marca}`;
+  }
+  if (applied.length) {
+    feedback(warn ? 'warn' : 'ok');
+    flashGuide();
+    setScanMsg(warn || '✓ Leído: ' + applied.join(' + '), warn ? 'warn' : 'ok');
+    checkComplete();
+  } else if (!conflicts.length) setScanMsg('Ya leído: ' + res.found.map(f => FIELD_NAME[f.field]).join(', '));
+  if (conflicts.length) askReplace(conflicts[0], text);
+}
+function checkComplete() {
+  if (S.autoClose && scan.active && FIELDS.every(f => draft[f])) {
+    const warned = $('#scanMsg').classList.contains('warn'); // no tapar un aviso de duplicado/marca
+    if (!warned) setScanMsg('✓ MAC, Serie y PON listos', 'ok');
+    clearTimeout(scan.closeTimer);
+    scan.closeTimer = setTimeout(closeScanner, warned ? 2200 : 900);
+  }
+}
+async function askUnknown(text, res) {
+  scan.paused = true;
+  feedback('unknown');
+  const hint = res.hint;
+  const btn = (f, label) => ({html: esc(label) + (hint === f ? ' <small>(sugerido)</small>' : ''), value: f, cls: hint === f ? 'primary' : ''});
+  const choice = await openModal({
+    title: 'Código no reconocido',
+    html: `<div class="codebox">${esc(text)}</div><p>¿En qué campo va?</p>`,
+    buttons: [btn('mac', 'MAC Address'), btn('serie', '# Serie'), btn('pon', 'PON S/N'), {label: 'Ignorar este código', value: 'ignore', cls: 'danger'}],
+    dismiss: 'ignore', stack: true,
+  });
+  scan.ignore.add(text);
+  if (FIELDS.includes(choice)) {
+    setField(choice, cleanField(choice, res.value || text));
+    feedback('ok');
+    setScanMsg('✓ Guardado en ' + FIELD_NAME[choice], 'ok');
+    checkComplete();
+  }
+  scan.paused = false;
+}
+async function askReplace(f, text) {
+  scan.paused = true;
+  feedback('unknown');
+  const keep = await openModal({
+    title: `Ya hay ${FIELD_NAME[f.field]} capturado`,
+    html: `<p>Actual:</p><div class="codebox">${esc(draft[f.field])}</div><p>Leí otro:</p><div class="codebox">${esc(f.value)}</div>`,
+    buttons: [{label: 'Conservar el actual', value: true}, {label: 'Usar el nuevo', value: false, cls: 'primary'}],
+    dismiss: true,
+  });
+  if (keep) scan.ignore.add(text);
+  else { setField(f.field, f.value); feedback('ok'); setScanMsg('✓ ' + FIELD_NAME[f.field] + ' reemplazado', 'ok'); checkComplete(); }
+  scan.paused = false;
+}
+$('#btnScan').addEventListener('click', openScanner);
+$('#btnScanDone').addEventListener('click', closeScanner);
+$('#btnTorch').addEventListener('click', () => {
+  if (!scan.track) return;
+  scan.torch = !scan.torch;
+  scan.track.applyConstraints({advanced: [{torch: scan.torch}]}).catch(() => toast('No se pudo prender la linterna', 'warn'));
+  $('#btnTorch').classList.toggle('on', scan.torch);
+});
+$('#btnCam').addEventListener('click', async () => {
+  if (scan.cams.length < 2) return;
+  scan.camIdx = (scan.camIdx + 1) % scan.cams.length;
+  const cam = scan.cams[scan.camIdx];
+  S.camId = cam.deviceId; saveSettings();
+  setScanMsg('Cambiando de cámara…');
+  try { await startCamera(cam.deviceId); setScanMsg(cam.label || 'Cámara ' + (scan.camIdx + 1)); }
+  catch (e) { setScanMsg('No se pudo usar esa cámara', 'warn'); }
+});
+let zoomSaveTimer = 0;
+$('#zoom').addEventListener('input', e => {
+  const v = Number(e.target.value);
+  if (scan.track) scan.track.applyConstraints({advanced: [{zoom: v}]}).catch(() => {});
+  S.zoom = v;
+  clearTimeout(zoomSaveTimer); zoomSaveTimer = setTimeout(saveSettings, 400);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && scan.active) closeScanner(); });
+
+/* =====================================================================
+   Foto de etiqueta: códigos de barras en la foto + OCR (Tesseract.js)
+   ===================================================================== */
+let ocrWorker = null, ocrWorkerP = null, ocrBusy = false;
+function ocrLog(m) {
+  if (!ocrBusy || !m || !m.status) return;
+  const st = m.status;
+  const txt = st.includes('core') ? 'Descargando motor OCR (solo la 1ª vez)…'
+    : st.includes('traineddata') ? 'Descargando idioma OCR (solo la 1ª vez)…'
+    : st.includes('initializ') ? 'Preparando OCR…'
+    : st.includes('recogniz') ? 'Leyendo el texto de la etiqueta…' : 'Procesando…';
+  setBusy(txt, typeof m.progress === 'number' && st.includes('recogniz') ? m.progress : null);
+}
+function getOcr() {
+  if (ocrWorker) return Promise.resolve(ocrWorker);
+  if (!ocrWorkerP) {
+    ocrWorkerP = (async () => {
+      await loadLib('ocr');
+      const w = await window.Tesseract.createWorker('eng', 1, {logger: ocrLog});
+      await w.setParameters({tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:-/. ', preserve_interword_spaces: '1',tessedit_pageseg_mode: '11'});
+      ocrWorker = w;
+      return w;
+    })();
+    ocrWorkerP.catch(() => { ocrWorkerP = null; });
+  }
+  return ocrWorkerP;
+}
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => res({im, url});
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No se pudo abrir la imagen. Toma la foto otra vez.')); };
+    im.src = url;
+  });
+}
+function drawOriented(img, rot, maxSide) {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const k = Math.min(1, maxSide / Math.max(iw, ih));
+  const w = Math.round(iw * k), h = Math.round(ih * k);
+  const c = document.createElement('canvas');
+  c.width = rot % 180 ? h : w; c.height = rot % 180 ? w : h;
+  const ctx = c.getContext('2d', {willReadFrequently: true});
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate(rot * Math.PI / 180);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  return c;
+}
+// Escala de grises + estirar contraste: ayuda mucho al OCR con etiquetas plateadas o reflejos
+function prepOcrCanvas(img, rot) {
+  const c = drawOriented(img, rot, 2400), ctx = c.getContext('2d', {willReadFrequently: true});
+  const id = ctx.getImageData(0, 0, c.width, c.height), d = id.data, hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) { const g = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8; d[i] = g; hist[g]++; }
+  const total = c.width * c.height;
+  let lo = 0, hi = 255, acc = 0;
+  for (lo = 0; lo < 255; lo++) { acc += hist[lo]; if (acc > total * 0.01) break; }
+  acc = 0;
+  for (hi = 255; hi > 0; hi--) { acc += hist[hi]; if (acc > total * 0.01) break; }
+  const span = Math.max(1, hi - lo);
+  for (let i = 0; i < d.length; i += 4) { let g = (d[i] - lo) * 255 / span; g = g < 0 ? 0 : g > 255 ? 255 : g; d[i] = d[i + 1] = d[i + 2] = g; }
+  ctx.putImageData(id, 0, 0);
+  return c;
+}
+async function findBarcodesInPhoto(img, rot, job) {
+  const out = [];
+  const add = t => { t = String(t || '').trim(); if (t && !out.includes(t)) out.push(t); };
+  const det = await getNativeDetector();
+  if (det) {
+    try { (await det.detect(drawOriented(img, rot, 3000))).forEach(b => add(b.rawValue)); } catch (e) {}
+    if (out.length) return out;
+  }
+  try { await loadLib('zxing'); } catch (e) { return out; }
+  if (!zxPhoto) zxPhoto = zxMakeReader();
+  const c = drawOriented(img, rot, 1800), W = c.width, H = c.height;
+  const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d', {willReadFrequently: true});
+  const region = (x, y, w, h) => { tmp.width = w; tmp.height = h; tctx.drawImage(c, x, y, w, h, 0, 0, w, h); add(zxDecode(zxPhoto, tmp)); };
+  region(0, 0, W, H);
+  // ZXing lee un código por intento: se recorre la foto en franjas para encontrar varios
+  const N = 6;
+  for (let i = 0; i < 2 * N - 1; i++) { if (job.cancelled) return out; region(0, Math.round(i * H / (2 * N)), W, Math.round(H / N)); await tick(); }
+  if (out.length < 2) for (let i = 0; i < 2 * N - 1; i++) { if (job.cancelled) return out; region(Math.round(i * W / (2 * N)), 0, Math.round(W / N), H); await tick(); }
+  return out;
+}
+let photoJob = null;
+async function processPhoto(file, rot) {
+  unlockAudio();
+  const job = photoJob = {cancelled: false};
+  showBusy('Abriendo foto…', () => {
+    job.cancelled = true; ocrBusy = false;
+    if (ocrWorker) { ocrWorker.terminate().catch(() => {}); ocrWorker = null; ocrWorkerP = null; }
+  });
+  let url = '';
+  try {
+    const {im, url: u} = await loadImage(file);
+    url = u;
+    if (job.cancelled) return;
+    setBusy('Buscando códigos de barras…');
+    await tick();
+    const codes = await findBarcodesInPhoto(im, rot, job);
+    if (job.cancelled) return;
+    const cand = {mac: [], serie: [], pon: []}, unknown = [];
+    const addC = (f, v, src) => { if (v && !cand[f].some(c => c.v === v)) cand[f].push({v, src}); };
+    codes.forEach(c => { const r = extractFromCode(c); if (r.found.length) r.found.forEach(x => addC(x.field, x.value, 'código')); else unknown.push(c); });
+    let text = '';
+    if (FIELDS.some(f => !cand[f].length)) {
+      ocrBusy = true;
+      setBusy('Preparando OCR…');
+      const w = await getOcr();
+      if (job.cancelled) return;
+      setBusy('Leyendo el texto de la etiqueta…', 0);
+      const out = await w.recognize(prepOcrCanvas(im, rot));
+      ocrBusy = false;
+      if (job.cancelled) return;
+      text = (out && out.data && out.data.text) || '';
+      const oc = parseOcr(text);
+      FIELDS.forEach(f => oc[f].forEach(v => addC(f, v, 'OCR')));
+    }
+    hideBusy();
+    const action = await photoResults(cand, text, codes, unknown);
+    if (action === 'rotate') { URL.revokeObjectURL(url); url = ''; return processPhoto(file, (rot + 90) % 360); }
+  } catch (e) {
+    ocrBusy = false;
+    if (job.cancelled) return;
+    hideBusy();
+    alertBox('No se pudo leer la foto', esc((e && e.message) || e));
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+  }
+}
+async function photoResults(cand, text, codes, unknown) {
+  const anyFound = FIELDS.some(f => cand[f].length);
+  let html = anyFound ? '' : '<p class="warnbox">No encontré MAC, serie ni PON. Acerca la cámara para que la etiqueta llene la foto, evita reflejos y que el texto quede derecho (o usa “Girar 90°”).</p>';
+  FIELDS.forEach(f => {
+    const cur = draft[f], list = cand[f];
+    html += `<div class="res"><span class="lbl">${FIELD_NAME[f]}</span>`;
+    if (!list.length) {
+      html += `<div class="muted small">No encontrado${cur ? ' · se queda: <span class="mono">' + esc(cur) + '</span>' : ''}</div></div>`;
+      return;
+    }
+    const curIdx = cur ? list.findIndex(c => sameVal(c.v, cur)) : -1;
+    const sel = cur ? curIdx : 0; // si ya había un valor distinto, por defecto se conserva
+    list.forEach((c, i) => {
+      const d = findDup(f, c.v);
+      html += `<label class="opt"><input type="radio" name="pr_${f}" value="${esc(c.v)}"${i === sel ? ' checked' : ''}><span class="mono">${esc(c.v)}</span><em class="src${c.src === 'código' ? ' good' : ''}">${c.src}</em>${d ? `<em class="dup">⚠ ya en #${esc(d.rev)}</em>` : ''}</label>`;
+    });
+    html += `<label class="opt"><input type="radio" name="pr_${f}" value=""${sel === -1 ? ' checked' : ''}><span>${cur ? 'Conservar: <span class="mono">' + esc(cur) + '</span>' : 'No usar'}</span></label></div>`;
+  });
+  if (codes.length) html += `<details><summary>Códigos de barras leídos (${codes.length})</summary><pre>${esc(codes.join('\n'))}</pre></details>`;
+  if (text.trim()) html += `<details><summary>Ver texto leído por OCR</summary><pre>${esc(text.trim())}</pre></details>`;
+  if (unknown.length) feedback('unknown'); else if (anyFound) feedback('ok');
+  const v = await openModal({
+    title: 'Resultado de la foto', html, dismiss: null,
+    buttons: [
+      {label: '↻ Girar 90°', value: 'rotate'},
+      {label: 'Cancelar', value: null},
+      {label: 'Aplicar', cls: 'primary', value: () => {
+        const picks = {};
+        FIELDS.forEach(f => { const el = document.querySelector(`input[name="pr_${f}"]:checked`); if (el && el.value) picks[f] = el.value; });
+        return {picks};
+      }},
+    ],
+  });
+  if (v && v.picks) {
+    const fs = FIELDS.filter(f => v.picks[f]);
+    fs.forEach(f => setField(f, v.picks[f]));
+    if (fs.length) toast('✓ Datos aplicados. Revisa y guarda.', 'ok');
+    return 'applied';
+  }
+  return v;
+}
+function pickFile(inputSel) { const i = $(inputSel); i.value = ''; i.click(); }
+$('#btnFoto').addEventListener('click', () => { unlockAudio(); pickFile('#fileFoto'); });
+$('#btnGaleria').addEventListener('click', () => { unlockAudio(); pickFile('#fileGaleria'); });
+['#fileFoto', '#fileGaleria'].forEach(sel => $(sel).addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (f) processPhoto(f, 0);
+}));
+
+/* =====================================================================
+   Registros: tabla, edición, exportar, copiar
+   ===================================================================== */
+const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+function scopedRecords() {
+  const q = up($('#q').value), qn = alnum(q), today = startOfToday();
+  return records.filter(r => {
+    if (S.scope === 'suc' && r.sucursal !== S.sucursal) return false;
+    if (S.scope === 'today' && r.ts < today) return false;
+    if (q) {
+      const hay = up([r.rev, r.sucursal, r.marca, r.mac, r.serie, r.pon, r.pot, r.obs].join(' '));
+      if (!hay.includes(q) && !(qn && alnum(hay).includes(qn))) return false;
+    }
+    return true;
+  });
+}
+const byRevAsc = (a, b) => (Number(a.rev) - Number(b.rev)) || (a.ts - b.ts);
+function potValue(p) { const t = String(p || '').trim().replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : p; }
+const rowValues = (r, forXlsx) => [forXlsx ? Number(r.rev) : r.rev, r.sucursal, r.marca, r.mac, r.serie, r.pon, forXlsx ? potValue(r.pot) : r.pot, r.obs];
+function renderRecords() {
+  $('#regCount').textContent = records.length;
+  const list = scopedRecords().sort((a, b) => byRevAsc(b, a));
+  const pending = records.filter(r => r.ts > (S.lastExport || 0)).length;
+  const sucN = S.sucursal ? records.filter(r => r.sucursal === S.sucursal).length : 0;
+  $('#stats').innerHTML = `<span class="pill">${records.length} en total</span>` +
+    (S.sucursal ? `<span class="pill">${sucN} de ${esc(S.sucursal)}</span>` : '') +
+    (records.length ? (pending ? `<span class="pill warn">${pending} sin exportar</span>` : '<span class="pill ok">✓ Todo exportado</span>') : '');
+  const n = list.length;
+  $('#btnExport').textContent = `⬇︎ Exportar Excel (${n})`;
+  $('#btnCopy').textContent = `Copiar ${n} fila${n === 1 ? '' : 's'} para pegar en Excel`;
+  if (!n) {
+    $('#tableWrap').innerHTML = `<div class="empty">${records.length ? 'Ningún registro coincide con el filtro.' : 'Aún no hay registros. Captura el primero en la pestaña “Captura”.'}</div>`;
+    return;
+  }
+  const shown = list.slice(0, 1000);
+  $('#tableWrap').innerHTML = '<table><thead><tr>' + HEADERS.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+    shown.map(r => `<tr data-id="${esc(r.id)}"><td>${esc(r.rev)}</td><td>${esc(r.sucursal)}</td><td>${esc(r.marca)}</td><td class="mono">${esc(r.mac)}</td><td class="mono">${esc(r.serie)}</td><td class="mono">${esc(r.pon)}</td><td>${esc(r.pot)}</td><td class="obs">${esc(r.obs)}</td></tr>`).join('') +
+    '</tbody></table>' + (list.length > shown.length ? `<div class="empty">Mostrando 1000 de ${list.length}. Usa el buscador.</div>` : '');
+}
+$('#tableWrap').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) editRecord(tr.dataset.id); });
+$('#q').addEventListener('input', renderRecords);
+$('#selScope').addEventListener('change', e => { S.scope = e.target.value; saveSettings(); renderRecords(); });
+$('#chkHeader').addEventListener('change', e => { S.withHeader = e.target.checked; saveSettings(); });
+
+async function editRecord(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  const opts = (arr, cur) => sortEs(Array.from(new Set(arr.concat(cur ? [cur] : [])))).map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  const html = `
+    <div class="field"><label class="lbl" for="eRev"># de revision</label><input class="inp" id="eRev" inputmode="numeric" value="${esc(r.rev)}"></div>
+    <div class="field"><label class="lbl" for="eSuc">Sucursal</label><select class="inp" id="eSuc">${opts(S.sucursales, r.sucursal)}</select></div>
+    <div class="field"><label class="lbl" for="eMarca">Marca ONU</label><select class="inp" id="eMarca">${opts(S.marcas, r.marca)}</select></div>
+    <div class="field"><label class="lbl" for="eMac">MAC Address</label><input class="inp mono" id="eMac" autocapitalize="characters" autocorrect="off" spellcheck="false" value="${esc(r.mac)}"></div>
+    <div class="field"><label class="lbl" for="eSerie"># Serie</label><input class="inp mono" id="eSerie" autocapitalize="characters" autocorrect="off" spellcheck="false" value="${esc(r.serie)}"></div>
+    <div class="field"><label class="lbl" for="ePon">PON S/N</label><input class="inp mono" id="ePon" autocapitalize="characters" autocorrect="off" spellcheck="false" value="${esc(r.pon)}"></div>
+    <div class="field"><label class="lbl" for="ePot">Potencia recibida (-dBm)</label><input class="inp" id="ePot" value="${esc(r.pot)}"></div>
+    <div class="field"><label class="lbl" for="eObs">Observaciones</label><input class="inp" id="eObs" value="${esc(r.obs)}">
+      <div class="chips mt">${OBS.map(o => `<button type="button" class="chip" data-eobs="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+  const v = await openModal({
+    title: `Editar revisión #${r.rev}`, html, dismiss: null,
+    onClick: e => { const b = e.target.closest('[data-eobs]'); if (b) $('#eObs').value = b.dataset.eobs; },
+    buttons: [
+      {label: '🗑 Eliminar', value: {action: 'del'}, cls: 'danger'},
+      {label: 'Cancelar', value: null},
+      {label: 'Guardar cambios', cls: 'primary', value: () => {
+        const rev = parseInt($('#eRev').value, 10);
+        if (!(rev > 0)) { $('#eRev').focus(); toast('# de revisión no válido', 'warn'); return undefined; }
+        const g = id2 => $('#' + id2).value.trim();
+        return {action: 'save', data: {rev, sucursal: $('#eSuc').value, marca: $('#eMarca').value,
+          mac: g('eMac') ? cleanField('mac', g('eMac')) : '', serie: g('eSerie') ? cleanField('serie', g('eSerie')) : '',
+          pon: g('ePon') ? cleanField('pon', g('ePon')) : '', pot: g('ePot') || DEF_POT, obs: g('eObs') || DEF_OBS}};
+      }},
+    ],
+  });
+  if (!v) return;
+  if (v.action === 'del') {
+    if (!(await confirmBox('Eliminar registro', `<p>¿Eliminar la revisión <b>#${esc(r.rev)}</b> (${esc(r.mac || r.serie || '—')})? No se puede deshacer.</p>`, 'Eliminar', 'danger'))) return;
+    records = records.filter(x => x.id !== id);
+    saveRecords(); renderRecords(); renderLast(); updateHints();
+    return toast('Registro eliminado');
+  }
+  const warns = collectWarnings(Object.assign({}, r, v.data), r.id).filter(w => !/^Falta/.test(w));
+  if (warns.length && !(await confirmBox('Revisa antes de guardar', '<ul class="warnlist">' + warns.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>', 'Guardar de todos modos'))) return;
+  Object.assign(r, v.data);
+  saveRecords(); renderRecords(); renderLast(); updateHints();
+  toast('✓ Cambios guardados', 'ok');
+}
+
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
+function markExported() { S.lastExport = Date.now(); saveSettings(); renderRecords(); }
+function buildWorkbook(list) {
+  const X = window.XLSX;
+  const aoa = [HEADERS].concat(list.map(r => rowValues(r, true)));
+  const ws = X.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{wch: 13}, {wch: 16}, {wch: 11}, {wch: 19}, {wch: 22}, {wch: 15}, {wch: 24}, {wch: 26}];
+  ws['!autofilter'] = {ref: X.utils.encode_range({s: {r: 0, c: 0}, e: {r: aoa.length - 1, c: HEADERS.length - 1}})};
+  const wb = X.utils.book_new();
+  X.utils.book_append_sheet(wb, ws, 'Revision ONUs');
+  return wb;
+}
+async function exportXlsx(share) {
+  const list = scopedRecords().sort(byRevAsc);
+  if (!list.length) return toast('No hay registros para exportar', 'warn');
+  if (!window.XLSX) {
+    showBusy('Preparando Excel…');
+    try { await loadLib('xlsx'); } catch (e) { hideBusy(); return alertBox('No se pudo preparar el Excel', esc(e.message)); }
+    hideBusy();
+  }
+  const name = `Revision_ONUs_${stamp()}.xlsx`;
+  const wb = buildWorkbook(list);
+  if (share) {
+    const data = window.XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
+    const file = new File([data], name, {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    try { await navigator.share({files: [file], title: name}); markExported(); }
+    catch (e) {
+      if (e.name === 'NotAllowedError') toast('Toca “Compartir” otra vez', 'warn');
+      else if (e.name !== 'AbortError') toast('No se pudo compartir: ' + e.message, 'bad');
+    }
+    return;
+  }
+  window.XLSX.writeFile(wb, name);
+  markExported();
+  toast(`✓ Excel exportado (${list.length} fila${list.length === 1 ? '' : 's'})`, 'ok');
+}
+$('#btnExport').addEventListener('click', () => exportXlsx(false));
+$('#btnShare').addEventListener('click', () => exportXlsx(true));
+try {
+  const probe = new File(['x'], 'x.xlsx', {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  $('#btnShare').hidden = !(navigator.canShare && navigator.canShare({files: [probe]}));
+} catch (e) {}
+
+function legacyCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+async function copyTsv() {
+  const list = scopedRecords().sort(byRevAsc);
+  if (!list.length) return toast('No hay registros para copiar', 'warn');
+  const rows = list.map(r => rowValues(r, false).map(v => String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ')));
+  if (S.withHeader) rows.unshift(HEADERS.slice());
+  const tsv = rows.map(r => r.join('\t')).join('\n');
+  // Versión HTML con formato Texto (@) para que Excel no convierta las series largas a 2.2E+17
+  const html = '<table>' + rows.map(r => '<tr>' + r.map((v, j) => `<td${j >= 3 && j <= 5 ? ' style="mso-number-format:\'\\@\'"' : ''}>${esc(v)}</td>`).join('') + '</tr>').join('') + '</table>';
+  let ok = false;
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      await navigator.clipboard.write([new ClipboardItem({'text/plain': new Blob([tsv], {type: 'text/plain'}), 'text/html': new Blob([html], {type: 'text/html'})})]);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) { try { await navigator.clipboard.writeText(tsv); ok = true; } catch (e) {} }
+  if (!ok) ok = legacyCopy(tsv);
+  if (ok) { markExported(); toast(`✓ ${list.length} fila${list.length === 1 ? '' : 's'} copiada${list.length === 1 ? '' : 's'}. Pégalas en Excel.`, 'ok', 3500); }
+  else openModal({title: 'Copia manual', html: '<p>Tu navegador no dejó copiar. Mantén presionado el texto, “Seleccionar todo” y “Copiar”.</p><textarea class="inp mono" rows="8" readonly>' + esc(tsv) + '</textarea>', buttons: [{label: 'Cerrar', value: true, cls: 'primary'}], dismiss: true});
+}
+$('#btnCopy').addEventListener('click', copyTsv);
+
+/* ---------- ajustes ---------- */
+[['setSound', 'sound'], ['setVib', 'vib'], ['setAuto', 'autoClose']].forEach(([id, k]) => {
+  const el = $('#' + id);
+  el.checked = !!S[k];
+  el.addEventListener('change', () => { S[k] = el.checked; saveSettings(); if (el.checked && (k === 'sound' || k === 'vib')) { unlockAudio(); feedback('ok'); } });
+});
+$('#btnWipe').addEventListener('click', async () => {
+  if (!records.length) return toast('No hay registros');
+  const v = await openModal({
+    title: 'Borrar todos los registros',
+    html: `<p>Se borrarán <b>${records.length}</b> registros de este teléfono. <b>No se puede deshacer.</b> Exporta tu Excel antes.</p><label class="lbl" for="mInput">Escribe BORRAR para confirmar</label><input class="inp" id="mInput" autocomplete="off" autocapitalize="characters">`,
+    buttons: [{label: 'Cancelar', value: false}, {label: 'Borrar todo', cls: 'danger', value: () => up($('#mInput').value) === 'BORRAR' ? true : (toast('Escribe BORRAR', 'warn'), undefined)}],
+    dismiss: false,
+  });
+  if (!v) return;
+  records = [];
+  saveRecords(); renderRecords(); renderLast(); updateHints();
+  toast('Registros borrados');
+});
+
+/* =====================================================================
+   Pestañas e inicio
+   ===================================================================== */
+function showTab(t) {
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#view-cap').hidden = t !== 'cap';
+  $('#view-reg').hidden = t !== 'reg';
+  $('#saveBar').hidden = t !== 'cap';
+  if (t === 'reg') { renderRecords(); loadLib('xlsx').catch(() => {}); }
+  window.scrollTo(0, 0);
+}
+$$('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+$('#selScope').value = S.scope;
+$('#chkHeader').checked = !!S.withHeader;
+renderLote(); fillForm(); renderLast(); renderRecords();
+// Precarga discreta del lector de códigos para que la cámara abra rápido
+setTimeout(() => { getNativeDetector().then(d => { if (!d) loadLib('zxing').catch(() => {}); }); }, 1200);
+
+// Ganchos para pruebas
+window.__onu = {normMac, normPon, normSerie, classifyValue, extractFromCode, parseOcr, processPhoto, findDup, records: () => records};
+})();
+</script>
+</body>
+</html>
